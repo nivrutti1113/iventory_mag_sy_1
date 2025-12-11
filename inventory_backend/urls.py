@@ -15,24 +15,19 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
-from rest_framework import routers
-from inventory.views import (
-    ProductViewSet,
-    SupplierViewSet,
-    PurchaseViewSet,
-    SaleViewSet,
-    dashboard_data,
-)
-
-router = routers.DefaultRouter()
-router.register('products', ProductViewSet)
-router.register('suppliers', SupplierViewSet)
-router.register('purchases', PurchaseViewSet)
-router.register('sales', SaleViewSet)
+from django.urls import path, include, re_path
+from django.conf import settings
+from django.conf.urls.static import static
+from inventory.views import frontend
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include(router.urls)),
-    path('api/dashboard/', dashboard_data),
+    path('api/', include('inventory.urls')),
+    path('api/docs/', include('inventory_backend.swagger_urls')),
+    re_path(r'^(?!api|admin|static|docs).*$', frontend),
 ]
+
+# Serve static files during development
+if settings.DEBUG:
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    urlpatterns += static('/static/', document_root=settings.BASE_DIR / 'inventory_frontend' / 'build' / 'static')
